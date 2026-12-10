@@ -9,6 +9,8 @@ function Tenants() {
     const [room, setRoom] = useState('')
     const [rent, setRent] = useState('')
     const [tenants,setTenant] = useState([])
+    const [editId, setEditId] = useState(null)
+    const [search,setsearch] = useState('')
 
     function handelSubmit(e) {
         e.preventDefault()
@@ -27,6 +29,7 @@ function Tenants() {
 
         if(Number(rent) <= 0){
             alert("Please enter a valid rent amount")
+            return
         }
     
 
@@ -38,7 +41,15 @@ function Tenants() {
         room:room,
         rent:rent
     }
-    setTenant([...tenants,newtenant])
+    if(editId === null){
+        setTenant([...tenants,newtenant])
+    }else{
+        const updatedtenants = tenants.map((tenant)=>
+      ( tenant.id === editId ?
+    {...newtenant,id:editId} : tenant ))
+    setTenant(updatedtenants)
+    setEditId(null)
+    }
 
     setname('')
     setphone('')
@@ -48,11 +59,36 @@ function Tenants() {
 }
 
 function handelDelete(id){
+    const deleteconfirm = window.confirm(
+        "Are you sure for delete?"
+    )
+    if(deleteconfirm === false){
+        return
+    }
+
     const updatedTenants = tenants.filter(
         (tenant)=>tenant.id !== id
     )
     setTenant(updatedTenants)
 }
+
+function handelEdit(tenant) {
+    setEditId(tenant.id)
+    setname(tenant.name)
+    setphone(tenant.phone)
+    setemail(tenant.email)
+    setRoom(tenant.room)
+    setRent(tenant.rent)
+}
+const searchtenant = tenants.filter((tenant)=>
+    tenant.name.toLowerCase().includes(search.toLowerCase()) ||
+    tenant.room.toLowerCase().includes(search.toLowerCase())
+)
+
+
+
+
+
 
 
     return (
@@ -81,7 +117,7 @@ function handelDelete(id){
             onChange={(e)=>setemail(e.target.value)}
             />
             <input
-             type="text"
+             type="number"
              placeholder="Enter room number"
              value={room}
              onChange={(e) => setRoom(e.target.value)}
@@ -95,11 +131,17 @@ function handelDelete(id){
 
              
 
-             <button type="submit">Add Tenant</button>
+             <button type="submit"> {editId === null ?"Add Tenant" : "update Tenant"}</button>
              </form>
 
              <h2>Registered Tenants</h2>
-             <tabel className="tenant-table">
+             <input 
+                type="text"
+                placeholder="Search Tenants"
+                value={search}
+                onChange={(e)=>setsearch(e.target.value)}
+             />
+             <table className="tenant-table">
              <thead>
                 
                     <tr>
@@ -113,7 +155,7 @@ function handelDelete(id){
                     </thead>
 
                     <tbody>
-                        {tenants.map((tenant)=>(
+                        {searchtenant.map((tenant)=>(
                             <tr key={tenant.id}>
                                 <td>{tenant.name}</td>
                                 <td>{tenant.phone}</td>
@@ -122,18 +164,22 @@ function handelDelete(id){
                                 <td>{tenant.rent}</td>
                                 <td>
                                     <button onClick ={ ()=>handelDelete(tenant.id)}>Delete</button>
+                                
+                                
+                                    <button onClick={()=>handelEdit(tenant)}>Edit</button>
                                 </td>
                             </tr>
 
                         ))}
                     </tbody>
                 
-             </tabel>
+             </table>
 
 
 
         </div>
     )
 }
+
 
 export default Tenants
