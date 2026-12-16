@@ -23,6 +23,10 @@ useEffect(() => {
     const [editId, setEditId] = useState(null)
     const [search,setsearch] = useState('')
 
+    const rooms = JSON.parse(
+    localStorage.getItem("rooms") || "[]"
+)
+
     function handelSubmit(e) {
         e.preventDefault()
 
@@ -47,6 +51,23 @@ useEffect(() => {
 )
 if(duplicatePhone){
     alert("this number is already exists")
+    return
+}
+
+const selectedRoom = rooms.find((r) =>
+    r.roomNumber.toLowerCase() === room.trim().toLowerCase()
+)
+
+if (!selectedRoom) {
+    alert("Room does not exist")
+    return
+}
+const occupiedTenants = tenants.filter((tenant) =>
+    tenant.room.trim().toLowerCase() === room.trim().toLowerCase()
+    && tenant.id !== editId
+)
+if (occupiedTenants.length >= Number(selectedRoom.capacity)) {
+    alert("This room is already full")
     return
 }
 
@@ -136,12 +157,19 @@ const searchtenant = tenants.filter((tenant)=>
             value={email}
             onChange={(e)=>setemail(e.target.value)}
             />
-            <input
-             type="number"
-             placeholder="Enter room number"
+            <select
              value={room}
              onChange={(e) => setRoom(e.target.value)}
-            />
+>
+              <option value="">Select Room</option>
+
+            {rooms.map((r) => (
+             <option key={r.id} value={r.roomNumber}>
+            {r.roomNumber}
+            </option>
+          ))}
+         </select>
+         
             <input
              type="number"
              placeholder="Enter monthly rent"

@@ -1,4 +1,4 @@
-import {useState} from "react"
+import {useState,useEffect} from "react"
 import "./Rooms.css"
 
 
@@ -8,9 +8,24 @@ function Rooms() {
     const[roomNumber,setroomNumber] = useState('')
     const[capacity,setcapasity] = useState('')
     const[rent,setrent] = useState('')
-    const[rooms,setRooms] = useState([])
+    const[rooms,setRooms] = useState(()=>{
+        const saveRooms = localStorage.getItem("rooms")
+        if(saveRooms){
+            return JSON.parse(saveRooms)
+        }else{
+            return[]
+        }
+    })
+
+    useEffect(()=>{
+        localStorage.setItem("rooms",JSON.stringify(rooms))
+    },[rooms])
     const[editId,setEditId] = useState(null)
     const [search, setSearch] = useState('')
+
+    const tenants = JSON.parse(
+        localStorage.getItem("tenants") || "[]"
+    )
 
     function handelSubmit(e) {
     e.preventDefault()
@@ -81,6 +96,29 @@ function handelupdate(room){
     setcapasity(room.capacity)
     setrent(room.rent) 
 }
+
+const getOccupiedBeds=(roomNumber)=>{
+    const occupiedTenants = tenants.filter((tenant)=>
+    tenant.room === roomNumber
+)
+return occupiedTenants.length
+}
+function getAvailableBeds(room){
+    return Number(room.capacity) - getOccupiedBeds(room.roomNumber)
+}
+
+function statusRoom(room){
+    const occupied = getOccupiedBeds(room.roomNumber)
+
+    if(occupied === 0){
+        return "Available"
+    }else if(occupied >= Number(room.capacity)){
+        return "Fully Occupied"
+    }else{
+        return "partially Occupied"
+
+    }
+}
 const searchRooms = rooms.filter((room) =>
     room.roomNumber.toLowerCase().includes(search.toLowerCase())
 )
@@ -133,6 +171,9 @@ const searchRooms = rooms.filter((room) =>
                         <th>Capacity</th>
                         <th>Monthly Rent</th>
                         <th>Action</th>
+                        <th>Occupied Beds</th>
+                        <th>Available Beds</th>
+                        <th>Status</th>
                     </tr>
                 </thead>
 
@@ -146,6 +187,9 @@ const searchRooms = rooms.filter((room) =>
                                 <button className="delete-btn" onClick={()=>handelDelete(room.id)}>Delete</button>
                                 <button  className="edit-btn"  onClick={()=>handelupdate(room)}>Edit</button>
                             </td>
+                            <td>{getOccupiedBeds(room.roomNumber)}</td>
+                            <td>{getAvailableBeds(room)}</td>
+                            <td>{statusRoom(room)}</td>
                         </tr>
                     ))}
                     
