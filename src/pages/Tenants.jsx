@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState,useEffect } from "react"
 import './Tenants.css'
 
 function Tenants() {
@@ -8,7 +8,18 @@ function Tenants() {
     const [email,setemail] = useState('')
     const [room, setRoom] = useState('')
     const [rent, setRent] = useState('')
-    const [tenants,setTenant] = useState([])
+    const [tenants,setTenant] = useState(()=>{
+    const saveTenants = localStorage.getItem("tenants")
+if (saveTenants){
+    return JSON.parse(saveTenants)
+}else{
+    return[]
+}
+})
+
+useEffect(() => {
+    localStorage.setItem("tenants",JSON.stringify(tenants));
+},[tenants]);
     const [editId, setEditId] = useState(null)
     const [search,setsearch] = useState('')
 
@@ -31,7 +42,13 @@ function Tenants() {
             alert("Please enter a valid rent amount")
             return
         }
-    
+    const duplicatePhone = tenants.some(
+    tenant => tenant.phone === phone && tenant.id !== editId
+)
+if(duplicatePhone){
+    alert("this number is already exists")
+    return
+}
 
     const newtenant = {
         id:Date.now(),
@@ -56,6 +73,9 @@ function Tenants() {
     setemail('')
     setRoom('')
     setRent('')
+
+
+
 }
 
 function handelDelete(id){
@@ -103,7 +123,7 @@ const searchtenant = tenants.filter((tenant)=>
             value={name}
             onChange={(e)=> setname(e.target.value)}
             />
-            <p>{name}</p>
+           
             <input
             type="number"
             placeholder="Enter your phone number"
@@ -135,12 +155,19 @@ const searchtenant = tenants.filter((tenant)=>
              </form>
 
              <h2>Registered Tenants</h2>
+             <p>
+                Total Tenants: {tenants.length}
+             </p>
              <input 
+             className="tenant-search"
                 type="text"
                 placeholder="Search Tenants"
                 value={search}
                 onChange={(e)=>setsearch(e.target.value)}
              />
+             <p className="tenant-count">
+                Showing {searchtenant.length} of {tenants.length} Tenants
+             </p>
              <table className="tenant-table">
              <thead>
                 
@@ -174,6 +201,10 @@ const searchtenant = tenants.filter((tenant)=>
                     </tbody>
                 
              </table>
+             {searchtenant.length === 0 && (
+                <p>NO tenants found</p>
+
+             )}
 
 
 
