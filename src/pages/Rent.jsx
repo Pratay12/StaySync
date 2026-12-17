@@ -1,12 +1,29 @@
-import { useState } from "react"
+import { useState,useEffect } from "react"
+import "./Rent.css"
+
 
 function Rent() {
-    const [payments,setpayments] = useState({})
+    const [payments,setpayments] = useState(()=>{
+        const savePayments = localStorage.getItem("payments")
+
+        if(savePayments && savePayments !== "undefined"){
+            return JSON.parse(savePayments)
+        }else{
+            return {}
+        }
+    }
+    )
+    useEffect(()=>{
+        localStorage.setItem("payments",JSON.stringify(payments))
+    },[payments])
+    const [month,setmonth] = useState("2026-12")
 
     function handelPayment(id){
+
+        const paymentkey = id  + "-" + month
         setpayments({
             ...payments,
-            [id]:"paid"
+            [paymentkey]:"paid"
         }
 
         )
@@ -21,7 +38,7 @@ function Rent() {
     },0)
 
     const collectedRent = tenants
-    .filter((tenant)=>payments[tenant.id] === "paid")
+    .filter((tenant)=>payments[tenant.id + "-" + month] === "paid")
     .reduce((sum,tenant)=>{
         return sum + Number(tenant.rent)
     },0)
@@ -30,12 +47,19 @@ function Rent() {
         <div className="rent-page">
             <h1>Rent Management</h1>
 
+            <input
+                 type="month"
+                 value={month}
+                 onChange={(e) => setmonth(e.target.value)}/>
+
+          <div className="rent-summary">
             <p>Total Expected Rent: ₹{totalRent}</p>
             <p>Collected Rent: ₹{collectedRent}</p>
             <p>Pending Rent: ₹{pendingRent}</p>
+            </div>
 
 
-            <table>
+            <table className="rent-table">
                 <thead>
                    <tr>
                     <th>Name</th>
@@ -53,7 +77,7 @@ function Rent() {
                             <td>{tenant.room}</td>
                             <td>{tenant.rent}</td>
                             <td>
-                                {payments[tenant.id] || "pending"}
+                                {payments[tenant.id + "-" + month] || "pending"}
                             </td>
                             <td>
                                 <button onClick={()=>handelPayment(tenant.id)}>Mark paid</button>
