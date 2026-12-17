@@ -75,6 +75,12 @@ if (duplicateRoom) {
 }
 function handelDelete(id) {
 
+    const selectedRoom = rooms.find((r)=>r.id === id)
+
+    if(getOccupiedBeds(selectedRoom.roomNumber) > 0){
+        alert("Cannot delete an occupied room")
+    }
+
     const deleteconfirm = window.confirm(
         "Are you sure you want to delete this room?"
     )

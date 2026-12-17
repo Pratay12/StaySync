@@ -159,7 +159,16 @@ const searchtenant = tenants.filter((tenant)=>
             />
             <select
              value={room}
-             onChange={(e) => setRoom(e.target.value)}
+             onChange={(e) => {setRoom(e.target.value)
+             const selectedRoom = rooms.find((r)=>
+              r.roomNumber === e.target.value
+             );
+             if(selectedRoom){
+                setRent(selectedRoom.rent)
+             }else{
+                setRent("")
+             }
+             }}
 >
               <option value="">Select Room</option>
 
@@ -174,7 +183,7 @@ const searchtenant = tenants.filter((tenant)=>
              type="number"
              placeholder="Enter monthly rent"
              value={rent}
-             onChange={(e) => setRent(e.target.value)}
+            readOnly
              />
 
              
