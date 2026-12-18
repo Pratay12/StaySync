@@ -1,0 +1,90 @@
+.complaints-page {
+    padding: 25px;
+}
+
+.complaints-page h1 {
+    color: #1e293b;
+    margin-bottom: 25px;
+}
+
+/* Complaint Form */
+
+.complaints-page form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #00000010;
+}
+
+.complaints-page input,
+.complaints-page textarea,
+.complaints-page select {
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.complaints-page textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.complaints-page form button {
+    background-color: #2563eb;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.complaints-page form button:hover {
+    background-color: #1d4ed8;
+}
+
+/* Registered Complaints */
+
+.complaints-page h2 {
+    margin-top: 30px;
+    margin-bottom: 15px;
+}
+
+.complaint-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+.complaint-table th {
+    background-color: #1e293b;
+    color: white;
+}
+
+.complaint-table th,
+.complaint-table td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.complaint-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.complaint-table button {
+    background-color: #16a34a;
+    color: white;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.complaint-table button:hover {
+    background-color: #15803d;
+}
