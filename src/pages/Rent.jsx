@@ -1,21 +1,10 @@
 import { useState,useEffect } from "react"
 import "./Rent.css"
+import useLocalStorage from "../hooks/useLocalStorage"
 
 
 function Rent() {
-    const [payments,setpayments] = useState(()=>{
-        const savePayments = localStorage.getItem("payments")
-
-        if(savePayments && savePayments !== "undefined"){
-            return JSON.parse(savePayments)
-        }else{
-            return {}
-        }
-    }
-    )
-    useEffect(()=>{
-        localStorage.setItem("payments",JSON.stringify(payments))
-    },[payments])
+    const [payments,setpayments] = useLocalStorage("payments",{})
     const [month,setmonth] = useState("2026-12")
 
     function handelPayment(id){

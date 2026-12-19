@@ -1,29 +1,19 @@
-import {useState,useEffect} from "react"
+import {useState,useContext} from "react"
 import "./Complaints.css"
+import ComplaintContext from  "../context/ComplaintContext"
+
 
 
 
 function Complaints() {
+
+    const { complaints, setcomplaints } = useContext(ComplaintContext)
 
     const [formdata,setformdata] = useState({
         room:"",
         complaint:"",
         priority:""
     })
-
-    const[complaints,setcomplaints] = useState(()=>{
-        const saveComplaints = localStorage.getItem("complaints")
-
-        if(saveComplaints && saveComplaints !== undefined){
-            return JSON.parse(saveComplaints)
-        }else{
-            return []
-        }
-    })
-
-    useEffect(()=>{
-        localStorage.setItem("complaints",JSON.stringify(complaints))
-    },[complaints])
 
     function handleChange(e){
         setformdata({

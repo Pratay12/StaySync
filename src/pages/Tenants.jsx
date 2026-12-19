@@ -1,5 +1,6 @@
 import { useState,useEffect } from "react"
 import './Tenants.css'
+import useLocalStorage from "../hooks/useLocalStorage"
 
 function Tenants() {
 
@@ -8,18 +9,7 @@ function Tenants() {
     const [email,setemail] = useState('')
     const [room, setRoom] = useState('')
     const [rent, setRent] = useState('')
-    const [tenants,setTenant] = useState(()=>{
-    const saveTenants = localStorage.getItem("tenants")
-if (saveTenants){
-    return JSON.parse(saveTenants)
-}else{
-    return[]
-}
-})
-
-useEffect(() => {
-    localStorage.setItem("tenants",JSON.stringify(tenants));
-},[tenants]);
+    const [tenants,setTenant] = useLocalStorage("tenants",[])
     const [editId, setEditId] = useState(null)
     const [search,setsearch] = useState('')
 
